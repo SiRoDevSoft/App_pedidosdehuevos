@@ -1,0 +1,201 @@
+/* Delivery.module.css */
+
+.page {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+/* ── Header ─────────────────────────────────────────── */
+.header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-5) var(--space-6) var(--space-4);
+  animation: fadeDown 0.4s ease both;
+}
+
+.backBtn {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--gray-200);
+  background: #fff;
+  font-size: 20px;
+  color: var(--gray-600);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  -webkit-tap-highlight-color: transparent;
+  transition: background 0.15s;
+}
+.backBtn:active { background: var(--gray-100); }
+
+.heading {
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 600;
+  color: var(--gray-900);
+  letter-spacing: -0.02em;
+}
+
+/* ── Formulario ──────────────────────────────────────── */
+.form {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  padding: 0 var(--space-6) var(--space-4);
+  animation: fadeUp 0.45s ease 0.05s both;
+}
+
+/* ── Field ───────────────────────────────────────────── */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--gray-600);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.input {
+  width: 100%;
+  background: #fff;
+  border: 1.5px solid var(--gray-200);
+  border-radius: var(--radius-sm);
+  padding: var(--space-3) var(--space-4);
+  font-family: var(--font-body);
+  font-size: 16px;           /* 16px evita zoom en iOS */
+  color: var(--gray-900);
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  -webkit-appearance: none;
+}
+
+.input::placeholder { color: var(--gray-400); }
+
+.input:focus {
+  border-color: var(--amber-400);
+  box-shadow: 0 0 0 3px var(--amber-100);
+}
+
+.inputError {
+  border-color: #EF4444;
+  box-shadow: 0 0 0 3px #FEE2E2;
+}
+
+.errorMsg {
+  font-size: 12px;
+  color: #DC2626;
+  font-weight: 500;
+}
+
+/* ── Option buttons (horario / pago) ─────────────────── */
+.optionGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-2);
+}
+
+.optionBtn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: var(--space-3) var(--space-2);
+  background: #fff;
+  border: 1.5px solid var(--gray-200);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+}
+
+.optionBtn:active {
+  background: var(--gray-100);
+}
+
+.optionActive {
+  border-color: var(--amber-500);
+  background: var(--amber-50);
+  box-shadow: 0 0 0 3px var(--amber-100);
+}
+
+.optionIcon {
+  font-size: 20px;
+  line-height: 1;
+}
+
+.optionLabel {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--gray-800);
+}
+
+.optionSub {
+  font-size: 11px;
+  color: var(--gray-400);
+}
+
+.optionActive .optionLabel { color: var(--amber-800); }
+.optionActive .optionSub   { color: var(--amber-700); }
+
+/* ── Mini resumen ────────────────────────────────────── */
+.miniSummary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 0 var(--space-6);
+  padding: var(--space-3) var(--space-4);
+  background: var(--amber-100);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--amber-200);
+  animation: fadeUp 0.4s ease 0.2s both;
+}
+
+.miniLabel {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--amber-800);
+}
+
+.miniTotal {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--amber-700);
+  letter-spacing: -0.02em;
+}
+
+/* ── Bottom bar ──────────────────────────────────────── */
+.bottomBar {
+  padding: var(--space-4) var(--space-6) var(--space-6);
+  animation: slideUp 0.4s ease 0.25s both;
+}
+
+/* ── Animaciones ─────────────────────────────────────── */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeDown {
+  from { opacity: 0; transform: translateY(-8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
