@@ -26,9 +26,9 @@ Abrí http://localhost:5173 en el navegador.
 
 - [x] Pantalla 1 — Inicio (Home)
 - [x] Pantalla 2 — Selección de productos
-- [x] Pantalla 3 — Carrito
-- [x] Pantalla 4 — Datos de entrega
-- [x] Pantalla 5 — Confirmación
+- [ ] Pantalla 3 — Carrito
+- [ ] Pantalla 4 — Datos de entrega
+- [ ] Pantalla 5 — Confirmación
 
 ## Estructura
 

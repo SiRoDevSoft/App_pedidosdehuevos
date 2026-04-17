@@ -18,8 +18,8 @@ const PAGOS = [
 export default function Delivery() {
   const navigate     = useNavigate()
   const totalPrecio  = useCartStore((s) => s.totalPrecio())
-  const totalDocenas = useCartStore((s) => s.totalDocenas())
-  const envio        = totalDocenas >= 2 ? 0 : 800
+  const calcularEnvio = useCartStore((s) => s.calcularEnvio)
+  const envio        = calcularEnvio()
 
   const [form, setForm] = useState({
     nombre:    '',

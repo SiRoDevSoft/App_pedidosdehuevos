@@ -1,72 +1,100 @@
 import { create } from 'zustand'
+import { collection, getDocs, doc, getDoc } from 'firebase/firestore'
+import { db } from '../services/firebase'
 
-// Catálogo de productos — en el futuro puede venir de Firebase
-export const PRODUCTS = [
+// ── Mapeo clase Firestore → variedad visual ──────────────────
+export const VARIEDADES = [
   {
-    id: 'comun',
-    nombre: 'Docena común',
-    descripcion: 'Blancos · calibre grande',
-    precio: 2800,
-    emoji: '🥚',
+    id:     'comun',
+    label:  'Común',
+    imagen: '/huevos_comun.jpg',
+    filtro: (p) => p.clase === 'Común' && p.tipo !== 'Blanco',
   },
   {
-    id: 'campero',
-    nombre: 'Docena camperos',
-    descripcion: 'Crianza libre · yema bien oscura',
-    precio: 3600,
-    emoji: '🟤',
+    id:     'campo',
+    label:  'Campo',
+    imagen: '/huevos_de_campo.jpg',
+    filtro: (p) => p.clase === 'Campo',
   },
   {
-    id: 'organico',
-    nombre: 'Docena orgánica',
-    descripcion: 'Certificado SENASA · sin antibióticos',
-    precio: 4200,
-    emoji: '🌿',
+    id:     'blanco',
+    label:  'Blancos',
+    imagen: '/huevos_blancos.jpg',
+    filtro: (p) => p.tipo === 'Blanco',
   },
 ]
 
 export const useCartStore = create((set, get) => ({
-  // { [productId]: cantidad }
-  items: {},
 
-  // Agrega 1 unidad de un producto
+  // ── Estado ───────────────────────────────────────────────
+  productos:  [],
+  logistica:  { flete: 0, min_compra: 0 },
+  cargando:   true,
+  errorCarga: null,
+  items:      {},
+
+  // ── Carga desde Firestore ────────────────────────────────
+  cargarDatos: async () => {
+    set({ cargando: true, errorCarga: null })
+    try {
+      const snapProductos = await getDocs(collection(db, 'productos'))
+      const productos = snapProductos.docs.map((d) => ({ id: d.id, ...d.data() }))
+
+      const snapLogistica = await getDoc(doc(db, 'variaciones', 'logistica'))
+      const logistica = snapLogistica.exists()
+        ? snapLogistica.data()
+        : { flete: 0, min_compra: 0 }
+
+      set({ productos, logistica, cargando: false })
+    } catch (err) {
+      console.error('Error cargando Firebase:', err)
+      set({ cargando: false, errorCarga: 'No se pudieron cargar los productos.' })
+    }
+  },
+
+  // ── Carrito ──────────────────────────────────────────────
   add: (id) =>
-    set((state) => ({
-      items: { ...state.items, [id]: (state.items[id] ?? 0) + 1 },
-    })),
+    set((s) => ({ items: { ...s.items, [id]: (s.items[id] ?? 0) + 1 } })),
 
-  // Quita 1 unidad (mínimo 0)
   remove: (id) =>
-    set((state) => {
-      const current = state.items[id] ?? 0
+    set((s) => {
+      const current = s.items[id] ?? 0
       if (current <= 1) {
-        const next = { ...state.items }
+        const next = { ...s.items }
         delete next[id]
         return { items: next }
       }
-      return { items: { ...state.items, [id]: current - 1 } }
+      return { items: { ...s.items, [id]: current - 1 } }
     }),
 
-  // Vacía el carrito completo
   clear: () => set({ items: {} }),
 
-  // ── Selectores ──────────────────────────────────────────
-
-  // Cantidad de un producto específico
+  // ── Selectores ───────────────────────────────────────────
   getQty: (id) => get().items[id] ?? 0,
 
-  // Total de docenas en el carrito
-  totalDocenas: () => Object.values(get().items).reduce((a, b) => a + b, 0),
+  totalUnidades: () => Object.values(get().items).reduce((a, b) => a + b, 0),
 
-  // Total en pesos
   totalPrecio: () =>
-    PRODUCTS.reduce((sum, p) => sum + (get().items[p.id] ?? 0) * p.precio, 0),
+    get().productos.reduce((sum, p) => sum + (get().items[p.id] ?? 0) * p.precio, 0),
 
-  // Array de ítems con datos completos (para carrito / confirmación)
+  calcularEnvio: () => {
+    const { logistica } = get()
+    const total = get().totalPrecio()
+    return total >= logistica.min_compra ? 0 : logistica.flete
+  },
+
   lineItems: () =>
-    PRODUCTS.filter((p) => (get().items[p.id] ?? 0) > 0).map((p) => ({
-      ...p,
-      cantidad: get().items[p.id],
-      subtotal: get().items[p.id] * p.precio,
-    })),
+    get().productos
+      .filter((p) => (get().items[p.id] ?? 0) > 0)
+      .map((p) => ({
+        ...p,
+        cantidad: get().items[p.id],
+        subtotal: get().items[p.id] * p.precio,
+      })),
+
+  productosPorVariedad: (variedadId) => {
+    const variedad = VARIEDADES.find((v) => v.id === variedadId)
+    if (!variedad) return []
+    return get().productos.filter(variedad.filtro)
+  },
 }))

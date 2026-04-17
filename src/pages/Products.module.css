@@ -5,7 +5,7 @@
   display: flex;
   flex-direction: column;
   min-height: 100dvh;
-  padding-bottom: 0;
+  overflow: hidden;
 }
 
 /* ── Header ─────────────────────────────────────────── */
@@ -14,6 +14,7 @@
   align-items: center;
   gap: var(--space-3);
   padding: var(--space-5) var(--space-6) var(--space-4);
+  flex-shrink: 0;
   animation: fadeDown 0.4s ease both;
 }
 
@@ -43,17 +44,181 @@
   letter-spacing: -0.02em;
 }
 
-/* ── Product list ────────────────────────────────────── */
-.productList {
+/* ── Error banner ────────────────────────────────────── */
+.errorBanner {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0 var(--space-6);
+  padding: var(--space-3) var(--space-4);
+  background: #FEF2F2;
+  border: 1px solid #FECACA;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  color: #DC2626;
+  flex-shrink: 0;
+}
+.errorBanner button {
+  margin-left: auto;
+  background: none;
+  border: none;
+  color: #DC2626;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: underline;
+  font-size: 13px;
+}
+
+/* ── Slide container ─────────────────────────────────── */
+.slideWrap {
   flex: 1;
+  overflow: hidden;
+  position: relative;
+}
+
+.slideTrack {
+  display: flex;
+  width: 200%;
+  height: 100%;
+  transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Paso 1 visible */
+.slideToRight {
+  transform: translateX(0%);
+}
+
+/* Paso 2 visible */
+.slideToLeft {
+  transform: translateX(-50%);
+}
+
+.slidePanel {
+  width: 50%;
+  height: 100%;
+  overflow-y: auto;
+  flex-shrink: 0;
+}
+
+/* ── Paso genérico ───────────────────────────────────── */
+.paso {
+  padding: 0 var(--space-6) var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.instruccion {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--gray-400);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+/* ── Paso 1: cards de variedad ───────────────────────── */
+.variedadList {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-  padding: var(--space-2) var(--space-6) var(--space-4);
 }
 
-/* ── Product card ────────────────────────────────────── */
-.card {
+.variedadCard {
+  width: 100%;
+  background: #fff;
+  border: 1.5px solid var(--gray-200);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition: border-color 0.2s, box-shadow 0.2s, transform 0.15s;
+  animation: fadeUp 0.45s ease both;
+  text-align: left;
+  padding: 0;
+}
+
+.variedadCard:active {
+  transform: scale(0.98);
+  border-color: var(--amber-400);
+  box-shadow: 0 0 0 3px var(--amber-100);
+}
+
+.variedadImgWrap {
+  width: 100%;
+  height: 140px;
+  overflow: hidden;
+}
+
+.variedadImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.3s ease;
+  display: block;
+}
+
+.variedadCard:active .variedadImg {
+  transform: scale(1.03);
+}
+
+.variedadLabel {
+  display: block;
+  padding: var(--space-3) var(--space-4);
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--gray-900);
+  font-family: var(--font-display);
+  letter-spacing: -0.01em;
+}
+
+/* ── Paso 2: header variedad seleccionada ────────────── */
+.variedadSeleccionada {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  background: var(--amber-50);
+  border: 1px solid var(--amber-200);
+  border-radius: var(--radius-md);
+  padding: var(--space-3) var(--space-4);
+  animation: fadeDown 0.3s ease both;
+}
+
+.variedadMiniImg {
+  width: 52px;
+  height: 44px;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+  flex-shrink: 0;
+}
+
+.variedadMiniLabel {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--amber-800);
+}
+
+.cambiarBtn {
+  margin-left: auto;
+  background: none;
+  border: none;
+  color: var(--amber-700);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: underline;
+  -webkit-tap-highlight-color: transparent;
+  flex-shrink: 0;
+}
+
+/* ── Paso 2: lista de productos ──────────────────────── */
+.prodList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.prodCard {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -63,70 +228,41 @@
   padding: var(--space-4);
   gap: var(--space-3);
   transition: border-color 0.2s, box-shadow 0.2s;
-  animation: fadeUp 0.5s ease both;
+  animation: fadeUp 0.4s ease both;
 }
 
-.card:nth-child(1) { animation-delay: 0.05s; }
-.card:nth-child(2) { animation-delay: 0.12s; }
-.card:nth-child(3) { animation-delay: 0.19s; }
-
-.cardActive {
+.prodCardActive {
   border-color: var(--amber-400);
   box-shadow: 0 0 0 3px var(--amber-100);
 }
 
-.cardLeft {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
+.prodInfo {
   flex: 1;
   min-width: 0;
-}
-
-.cardEmoji {
-  font-size: 32px;
-  line-height: 1;
-  flex-shrink: 0;
-}
-
-.cardInfo {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  min-width: 0;
+  gap: var(--space-2);
 }
 
-.cardName {
+.prodNombre {
   font-size: 15px;
   font-weight: 600;
   color: var(--gray-900);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
-.cardDesc {
+.prodDesc {
   font-size: 12px;
   color: var(--gray-400);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  line-height: 1.4;
 }
 
-.cardPrice {
-  font-size: 15px;
+.prodPrecio {
+  font-size: 16px;
   font-weight: 600;
   color: var(--amber-700);
-  margin-top: 2px;
 }
 
-.cardUnit {
-  font-size: 12px;
-  font-weight: 400;
-  color: var(--gray-400);
-}
-
-/* ── Quantity control ───────────────────────────────── */
+/* ── Qty control ─────────────────────────────────────── */
 .qtyControl {
   display: flex;
   align-items: center;
@@ -142,36 +278,25 @@
   background: var(--gray-50);
   color: var(--gray-800);
   font-size: 20px;
-  font-weight: 400;
   line-height: 1;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: background 0.15s, border-color 0.15s;
+  transition: background 0.15s;
   -webkit-tap-highlight-color: transparent;
-  /* Área de toque amplia en móvil */
   touch-action: manipulation;
 }
 
-.qtyBtn:disabled {
-  opacity: 0.3;
-  cursor: default;
-}
-
-.qtyBtn:not(:disabled):active {
-  background: var(--gray-200);
-}
+.qtyBtn:disabled { opacity: 0.3; cursor: default; }
+.qtyBtn:not(:disabled):active { background: var(--gray-200); }
 
 .qtyBtnAdd {
   background: var(--amber-600);
   border-color: var(--amber-600);
   color: #fff;
 }
-
-.qtyBtnAdd:not(:disabled):active {
-  background: var(--amber-700) !important;
-}
+.qtyBtnAdd:not(:disabled):active { background: var(--amber-700) !important; }
 
 .qtyNum {
   min-width: 24px;
@@ -179,6 +304,35 @@
   font-size: 17px;
   font-weight: 600;
   color: var(--gray-900);
+}
+
+/* ── Loading ─────────────────────────────────────────── */
+.loadingWrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  padding: var(--space-10);
+  color: var(--gray-400);
+  font-size: 14px;
+}
+
+.spinner {
+  display: block;
+  width: 32px;
+  height: 32px;
+  border: 3px solid var(--amber-200);
+  border-top-color: var(--amber-600);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+.sinProductos {
+  font-size: 14px;
+  color: var(--gray-400);
+  text-align: center;
+  padding: var(--space-8) var(--space-4);
 }
 
 /* ── Shipping banner ─────────────────────────────────── */
@@ -194,6 +348,7 @@
   font-size: 13px;
   color: var(--gray-600);
   font-weight: 500;
+  flex-shrink: 0;
   transition: background 0.3s, border-color 0.3s;
 }
 
@@ -211,6 +366,7 @@
   gap: var(--space-3);
   border-top: 1px solid var(--gray-200);
   background: var(--amber-50);
+  flex-shrink: 0;
   animation: slideUp 0.4s ease 0.2s both;
 }
 
@@ -220,7 +376,7 @@
   align-items: baseline;
 }
 
-.bottomDocenas {
+.bottomUnidades {
   font-size: 14px;
   color: var(--gray-600);
 }
@@ -245,13 +401,14 @@
   from { opacity: 0; transform: translateY(12px); }
   to   { opacity: 1; transform: translateY(0); }
 }
-
 @keyframes fadeDown {
   from { opacity: 0; transform: translateY(-8px); }
   to   { opacity: 1; transform: translateY(0); }
 }
-
 @keyframes slideUp {
   from { opacity: 0; transform: translateY(20px); }
   to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes spin {
+  to { transform: rotate(360deg); }
 }

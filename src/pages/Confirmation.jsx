@@ -29,9 +29,9 @@ export default function Confirmation() {
   const navigate     = useNavigate()
   const lineItems    = useCartStore((s) => s.lineItems())
   const totalPrecio  = useCartStore((s) => s.totalPrecio())
-  const totalDocenas = useCartStore((s) => s.totalDocenas())
+  const calcularEnvio  = useCartStore((s) => s.calcularEnvio)
   const clearCart    = useCartStore((s) => s.clear)
-  const envio        = totalDocenas >= 2 ? 0 : 800
+  const envio          = calcularEnvio()
 
   const [entrega, setEntrega]       = useState(null)
   const [numeroPedido]              = useState(generarNumeroPedido)

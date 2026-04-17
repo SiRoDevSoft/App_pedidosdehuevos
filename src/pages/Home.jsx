@@ -13,7 +13,7 @@ export default function Home() {
 
       {/* ── Encabezado / Logo ── */}
       <header className={styles.header}>
-        <div className={styles.badge}>Mendoza · Entrega hoy</div>
+        <div className={styles.badge}>San Rafael · Entrega hoy</div>
       </header>
 
       {/* ── Hero ── */}
@@ -31,9 +31,9 @@ export default function Home() {
       {/* ── Chips de confianza ── */}
       <div className={styles.trustRow} role="list" aria-label="Beneficios">
         {[
-          { icon: '🚚', text: 'Envío gratis +2 doc.' },
-          { icon: '✅', text: 'Pago al recibir' },
-          { icon: '🌿', text: 'Gallinas de campo' },
+          { icon: '🚚', text: 'Envío gratis' },
+          { icon: '💵', text: 'Pago al recibir' },
+          { icon: '🌎', text: 'Productos 100% naturales' },
         ].map(({ icon, text }) => (
           <div key={text} className={styles.chip} role="listitem">
             <span aria-hidden>{icon}</span>
@@ -63,7 +63,7 @@ export default function Home() {
 
       {/* ── Footer mínimo ── */}
       <footer className={styles.footer}>
-        <p>¿Consultas? <a href="https://wa.me/5492614000000" target="_blank" rel="noreferrer">Escribinos por WhatsApp</a></p>
+        <p>¿Consultas? <a href="https://wa.me/5492625671566" target="_blank" rel="noreferrer">Escribinos por WhatsApp</a></p>
       </footer>
 
     </main>

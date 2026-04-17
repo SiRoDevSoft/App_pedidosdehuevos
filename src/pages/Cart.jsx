@@ -1,18 +1,20 @@
 import { useNavigate } from 'react-router-dom'
-import { useCartStore, PRODUCTS } from '../store/cartStore'
+import { useCartStore } from '../store/cartStore'
 import styles from './Cart.module.css'
 
 export default function Cart() {
-  const navigate    = useNavigate()
-  const lineItems   = useCartStore((s) => s.lineItems())
-  const totalPrecio = useCartStore((s) => s.totalPrecio())
-  const totalDocenas = useCartStore((s) => s.totalDocenas())
-  const add         = useCartStore((s) => s.add)
-  const remove      = useCartStore((s) => s.remove)
-  const envioGratis = totalDocenas >= 2
-  const envio       = envioGratis ? 0 : 800
+  const navigate       = useNavigate()
+  const lineItems      = useCartStore((s) => s.lineItems())
+  const totalPrecio    = useCartStore((s) => s.totalPrecio())
+  const calcularEnvio  = useCartStore((s) => s.calcularEnvio)
+  const logistica      = useCartStore((s) => s.logistica)
+  const add            = useCartStore((s) => s.add)
+  const remove         = useCartStore((s) => s.remove)
 
-  // Si llegan acá sin productos, volver
+  const envio       = calcularEnvio()
+  const envioGratis = envio === 0 && totalPrecio > 0
+  const faltaEnvio  = logistica.min_compra - totalPrecio
+
   if (lineItems.length === 0) {
     return (
       <main className={styles.page}>
@@ -34,62 +36,28 @@ export default function Cart() {
   return (
     <main className={styles.page}>
 
-      {/* ── Header ── */}
       <header className={styles.header}>
-        <button
-          className={styles.backBtn}
-          onClick={() => navigate('/productos')}
-          aria-label="Volver a productos"
-        >
-          ←
-        </button>
+        <button className={styles.backBtn} onClick={() => navigate('/productos')} aria-label="Volver a productos">←</button>
         <h1 className={styles.heading}>Tu carrito</h1>
       </header>
 
-      {/* ── Ítems ── */}
       <section className={styles.itemsSection} aria-label="Productos en el carrito">
         {lineItems.map((item, i) => (
-          <div
-            key={item.id}
-            className={styles.item}
-            style={{ animationDelay: `${i * 0.07}s` }}
-          >
-            <span className={styles.itemEmoji} aria-hidden>{item.emoji}</span>
-
+          <div key={item.id} className={styles.item} style={{ animationDelay: `${i * 0.07}s` }}>
             <div className={styles.itemInfo}>
               <p className={styles.itemName}>{item.nombre}</p>
-              <p className={styles.itemUnit}>
-                ${item.precio.toLocaleString('es-AR')} c/u
-              </p>
+              <p className={styles.itemUnit}>${item.precio.toLocaleString('es-AR')} c/u</p>
             </div>
-
-            {/* Control cantidad inline */}
             <div className={styles.qtyControl} role="group" aria-label={`Cantidad de ${item.nombre}`}>
-              <button
-                className={styles.qtyBtn}
-                onClick={() => remove(item.id)}
-                aria-label="Quitar una docena"
-              >
-                −
-              </button>
+              <button className={styles.qtyBtn} onClick={() => remove(item.id)} aria-label="Quitar">−</button>
               <span className={styles.qtyNum} aria-live="polite">{item.cantidad}</span>
-              <button
-                className={`${styles.qtyBtn} ${styles.qtyBtnAdd}`}
-                onClick={() => add(item.id)}
-                aria-label="Agregar una docena"
-              >
-                +
-              </button>
+              <button className={`${styles.qtyBtn} ${styles.qtyBtnAdd}`} onClick={() => add(item.id)} aria-label="Agregar">+</button>
             </div>
-
-            <p className={styles.itemSubtotal}>
-              ${item.subtotal.toLocaleString('es-AR')}
-            </p>
+            <p className={styles.itemSubtotal}>${item.subtotal.toLocaleString('es-AR')}</p>
           </div>
         ))}
       </section>
 
-      {/* ── Resumen de costos ── */}
       <section className={styles.summary} aria-label="Resumen de costos">
         <div className={styles.summaryRow}>
           <span>Subtotal</span>
@@ -103,21 +71,18 @@ export default function Cart() {
             <span>${envio.toLocaleString('es-AR')}</span>
           )}
         </div>
-        {!envioGratis && (
+        {!envioGratis && faltaEnvio > 0 && (
           <p className={styles.shippingHint}>
-            🚚 Agregá {2 - totalDocenas} docena más para envío gratis
+            🚚 Agregá ${faltaEnvio.toLocaleString('es-AR')} más para envío gratis
           </p>
         )}
         <div className={styles.divider} />
         <div className={styles.totalRow}>
           <span className={styles.totalLabel}>Total</span>
-          <span className={styles.totalAmount}>
-            ${(totalPrecio + envio).toLocaleString('es-AR')}
-          </span>
+          <span className={styles.totalAmount}>${(totalPrecio + envio).toLocaleString('es-AR')}</span>
         </div>
       </section>
 
-      {/* ── Nota de entrega ── */}
       <div className={styles.noteWrap}>
         <label className={styles.noteLabel} htmlFor="nota-entrega">
           📝 Nota para el repartidor <span>(opcional)</span>
@@ -131,20 +96,9 @@ export default function Cart() {
         />
       </div>
 
-      {/* ── CTA ── */}
       <div className={styles.bottomBar}>
-        <button
-          className="btn-primary"
-          onClick={() => navigate('/entrega')}
-        >
-          Continuar →
-        </button>
-        <button
-          className="btn-ghost"
-          onClick={() => navigate('/productos')}
-        >
-          ← Modificar pedido
-        </button>
+        <button className="btn-primary" onClick={() => navigate('/entrega')}>Continuar →</button>
+        <button className="btn-ghost" onClick={() => navigate('/productos')}>← Modificar pedido</button>
       </div>
 
     </main>
