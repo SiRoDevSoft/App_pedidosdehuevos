@@ -116,7 +116,7 @@ export default function Home() {
       {/* Banner PWA */}
       {mostrar && (
         <div className={styles.pwaBanner} role="dialog" aria-label="Instalar aplicación">
-          <img src="/icon-192.jpg" alt="Kuram" className={styles.pwaIcon} />
+          <img src="/icon-192.png" alt="Kuram" className={styles.pwaIcon} />
           <div className={styles.pwaText}>
             <p className={styles.pwaTitle}>Instalá Kuram</p>
             <p className={styles.pwaSub}>Pedí más rápido desde tu celular</p>
