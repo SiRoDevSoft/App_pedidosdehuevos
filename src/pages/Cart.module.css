@@ -293,3 +293,10 @@
   from { opacity: 0; transform: translateY(20px); }
   to   { opacity: 1; transform: translateY(0); }
 }
+
+/* ── Contador nota ───────────────────────────────────── */
+.notaCount {
+  font-size: 11px;
+  color: var(--gray-400);
+  text-align: right;
+}

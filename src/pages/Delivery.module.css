@@ -199,3 +199,25 @@
   from { opacity: 0; transform: translateY(20px); }
   to   { opacity: 1; transform: translateY(0); }
 }
+
+/* ── Grid 2 columnas para pagos ──────────────────────── */
+.optionGridTwo {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-2);
+}
+
+/* ── Hint transferencia ──────────────────────────────── */
+.transferenciaHint {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  background: #EFF6FF;
+  border: 1px solid #BFDBFE;
+  border-radius: var(--radius-sm);
+  padding: var(--space-3);
+  font-size: 13px;
+  color: #1D4ED8;
+  line-height: 1.4;
+  animation: fadeUp 0.3s ease both;
+}

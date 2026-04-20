@@ -1,19 +1,35 @@
+import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useCartStore } from '../store/cartStore'
 import styles from './Cart.module.css'
 
 export default function Cart() {
-  const navigate       = useNavigate()
-  const lineItems      = useCartStore((s) => s.lineItems())
-  const totalPrecio    = useCartStore((s) => s.totalPrecio())
-  const calcularEnvio  = useCartStore((s) => s.calcularEnvio)
-  const logistica      = useCartStore((s) => s.logistica)
-  const add            = useCartStore((s) => s.add)
-  const remove         = useCartStore((s) => s.remove)
+  const navigate      = useNavigate()
+  const lineItems     = useCartStore((s) => s.lineItems())
+  const totalPrecio   = useCartStore((s) => s.totalPrecio())
+  const calcularEnvio = useCartStore((s) => s.calcularEnvio)
+  const logistica     = useCartStore((s) => s.logistica)
+  const add           = useCartStore((s) => s.add)
+  const remove        = useCartStore((s) => s.remove)
 
   const envio       = calcularEnvio()
   const envioGratis = envio === 0 && totalPrecio > 0
   const faltaEnvio  = logistica.min_compra - totalPrecio
+
+  // Nota: se recupera si ya había algo escrito
+  const [nota, setNota] = useState(
+    () => sessionStorage.getItem('pedido_nota') ?? ''
+  )
+
+  const handleNota = (val) => {
+    setNota(val)
+    sessionStorage.setItem('pedido_nota', val)
+  }
+
+  const handleContinuar = () => {
+    sessionStorage.setItem('pedido_nota', nota)
+    navigate('/entrega')
+  }
 
   if (lineItems.length === 0) {
     return (
@@ -65,11 +81,10 @@ export default function Cart() {
         </div>
         <div className={styles.summaryRow}>
           <span>Envío</span>
-          {envioGratis ? (
-            <span className={styles.freeTag}>GRATIS</span>
-          ) : (
-            <span>${envio.toLocaleString('es-AR')}</span>
-          )}
+          {envioGratis
+            ? <span className={styles.freeTag}>GRATIS</span>
+            : <span>${envio.toLocaleString('es-AR')}</span>
+          }
         </div>
         {!envioGratis && faltaEnvio > 0 && (
           <p className={styles.shippingHint}>
@@ -93,11 +108,16 @@ export default function Cart() {
           placeholder="Ej: timbre roto, llamar al llegar, dejar con el portero…"
           maxLength={140}
           rows={2}
+          value={nota}
+          onChange={(e) => handleNota(e.target.value)}
         />
+        {nota.length > 0 && (
+          <p className={styles.notaCount}>{nota.length}/140</p>
+        )}
       </div>
 
       <div className={styles.bottomBar}>
-        <button className="btn-primary" onClick={() => navigate('/entrega')}>Continuar →</button>
+        <button className="btn-primary" onClick={handleContinuar}>Continuar →</button>
         <button className="btn-ghost" onClick={() => navigate('/productos')}>← Modificar pedido</button>
       </div>
 

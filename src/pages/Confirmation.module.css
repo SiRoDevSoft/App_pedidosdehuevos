@@ -16,27 +16,27 @@
   align-items: center;
   text-align: center;
   gap: var(--space-3);
-  padding: var(--space-6) 0 var(--space-2);
+  padding: var(--space-5) 0 var(--space-2);
   animation: popIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
 }
 
 .checkCircle {
-  width: 80px;
-  height: 80px;
+  width: 72px;
+  height: 72px;
   border-radius: 50%;
   background: var(--green-50);
   border: 2px solid #6EE7B7;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 36px;
+  font-size: 32px;
   color: var(--green-600);
   animation: scaleIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) 0.1s both;
 }
 
 .title {
   font-family: var(--font-display);
-  font-size: 32px;
+  font-size: 28px;
   font-weight: 600;
   color: var(--gray-900);
   line-height: 1.15;
@@ -44,8 +44,10 @@
 }
 
 .subtitle {
-  font-size: 15px;
+  font-size: 14px;
   color: var(--gray-600);
+  max-width: 280px;
+  line-height: 1.5;
 }
 
 /* ── Número de pedido ────────────────────────────────── */
@@ -57,7 +59,7 @@
   border: 1px solid var(--amber-200);
   border-radius: var(--radius-sm);
   padding: var(--space-3) var(--space-4);
-  animation: fadeUp 0.4s ease 0.25s both;
+  animation: fadeUp 0.4s ease 0.2s both;
 }
 
 .orderNumLabel {
@@ -72,6 +74,100 @@
   font-weight: 600;
   color: var(--amber-700);
   letter-spacing: 0.04em;
+}
+
+/* Dot animado mientras guarda en Firestore */
+.savingDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--amber-500);
+  animation: pulse 1s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50%       { opacity: 0.4; transform: scale(0.7); }
+}
+
+/* ── Tarjeta de transferencia ────────────────────────── */
+.transferCard {
+  background: #EFF6FF;
+  border: 1.5px solid #BFDBFE;
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  animation: fadeUp 0.4s ease 0.25s both;
+}
+
+.transferTitle {
+  font-size: 14px;
+  font-weight: 600;
+  color: #1E40AF;
+}
+
+.transferRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13px;
+}
+
+.transferLabel {
+  color: #3B82F6;
+  font-weight: 500;
+}
+
+.transferVal {
+  color: #1E3A8A;
+  font-weight: 600;
+  text-align: right;
+  max-width: 65%;
+  word-break: break-all;
+}
+
+.transferMonto {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: var(--space-2);
+  border-top: 1px solid #BFDBFE;
+  font-size: 14px;
+  color: #1E40AF;
+  font-weight: 500;
+}
+
+.transferMontoVal {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 600;
+  color: #1D4ED8;
+  letter-spacing: -0.02em;
+}
+
+.copiarBtn {
+  width: 100%;
+  padding: var(--space-3);
+  background: #2563EB;
+  color: #fff;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background 0.15s, transform 0.1s;
+}
+.copiarBtn:active { background: #1D4ED8; transform: scale(0.98); }
+
+.transferNote {
+  font-size: 12px;
+  color: #3B82F6;
+  text-align: center;
+  line-height: 1.4;
 }
 
 /* ── Summary card ────────────────────────────────────── */
@@ -109,10 +205,7 @@
   color: var(--gray-700);
 }
 
-.dimText {
-  color: var(--gray-400);
-  font-size: 13px;
-}
+.dimText { color: var(--gray-400); font-size: 13px; }
 
 .totalRow {
   padding-top: var(--space-2);
@@ -131,12 +224,8 @@
   letter-spacing: -0.02em;
 }
 
-.divider {
-  height: 1px;
-  background: var(--gray-200);
-}
+.divider { height: 1px; background: var(--gray-200); }
 
-/* ── Delivery rows ───────────────────────────────────── */
 .deliveryRow {
   display: flex;
   align-items: flex-start;
@@ -146,10 +235,7 @@
   line-height: 1.4;
 }
 
-.deliveryRow span:first-child {
-  flex-shrink: 0;
-  margin-top: 1px;
-}
+.deliveryRow span:first-child { flex-shrink: 0; margin-top: 1px; }
 
 /* ── Acciones ────────────────────────────────────────── */
 .actions {
@@ -170,17 +256,20 @@
   background: #25D366;
   color: #fff;
   font-family: var(--font-body);
-  font-size: 17px;
+  font-size: 16px;
   font-weight: 600;
   border-radius: var(--radius-md);
   text-decoration: none;
   -webkit-tap-highlight-color: transparent;
   transition: background 0.15s, transform 0.1s;
 }
+.btnWhatsApp:active { background: #128C7E; transform: scale(0.98); }
 
-.btnWhatsApp:active {
-  background: #128C7E;
-  transform: scale(0.98);
+.whatsappFallback {
+  text-align: center;
+  font-size: 13px;
+  color: var(--gray-400);
+  padding: var(--space-3);
 }
 
 /* ── Animaciones ─────────────────────────────────────── */
@@ -188,18 +277,28 @@
   from { opacity: 0; transform: scale(0.92); }
   to   { opacity: 1; transform: scale(1); }
 }
-
 @keyframes scaleIn {
   from { opacity: 0; transform: scale(0.5); }
   to   { opacity: 1; transform: scale(1); }
 }
-
 @keyframes fadeUp {
   from { opacity: 0; transform: translateY(12px); }
   to   { opacity: 1; transform: translateY(0); }
 }
-
 @keyframes slideUp {
   from { opacity: 0; transform: translateY(20px); }
   to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── Nota en resumen ─────────────────────────────────── */
+.notaText {
+  font-style: italic;
+  color: var(--gray-500);
+}
+
+.whatsappFallback {
+  text-align: center;
+  font-size: 13px;
+  color: var(--gray-400);
+  padding: var(--space-3);
 }

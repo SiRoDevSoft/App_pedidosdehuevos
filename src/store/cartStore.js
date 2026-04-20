@@ -1,8 +1,7 @@
 import { create } from 'zustand'
-import { collection, getDocs, doc, getDoc } from 'firebase/firestore'
+import { collection, getDocs, doc, getDoc, addDoc, Timestamp } from 'firebase/firestore'
 import { db } from '../services/firebase'
 
-// ── Mapeo clase Firestore → variedad visual ──────────────────
 export const VARIEDADES = [
   {
     id:     'comun',
@@ -26,33 +25,53 @@ export const VARIEDADES = [
 
 export const useCartStore = create((set, get) => ({
 
-  // ── Estado ───────────────────────────────────────────────
   productos:  [],
   logistica:  { flete: 0, min_compra: 0 },
+  negocio:    { whatsapp: '', banco: '', cbu: '', alias: '', titular: '', cuil: '' },
   cargando:   true,
   errorCarga: null,
   items:      {},
 
-  // ── Carga desde Firestore ────────────────────────────────
   cargarDatos: async () => {
     set({ cargando: true, errorCarga: null })
     try {
       const snapProductos = await getDocs(collection(db, 'productos'))
-      const productos = snapProductos.docs.map((d) => ({ id: d.id, ...d.data() }))
+      // Filtro activo: si el campo no existe se muestra igual (retrocompatible)
+      const productos = snapProductos.docs
+        .map((d) => ({ id: d.id, ...d.data() }))
+        .filter((p) => p.activo !== false)
 
       const snapLogistica = await getDoc(doc(db, 'variaciones', 'logistica'))
       const logistica = snapLogistica.exists()
         ? snapLogistica.data()
         : { flete: 0, min_compra: 0 }
 
-      set({ productos, logistica, cargando: false })
+      const snapNegocio = await getDoc(doc(db, 'negocio', 'datos'))
+      const negocio = snapNegocio.exists()
+        ? snapNegocio.data()
+        : { whatsapp: '', banco: '', cbu: '', alias: '', titular: '', cuil: '' }
+
+      set({ productos, logistica, negocio, cargando: false })
     } catch (err) {
       console.error('Error cargando Firebase:', err)
       set({ cargando: false, errorCarga: 'No se pudieron cargar los productos.' })
     }
   },
 
-  // ── Carrito ──────────────────────────────────────────────
+  guardarPedido: async (pedidoData) => {
+    try {
+      const ref = await addDoc(collection(db, 'pedidos'), {
+        ...pedidoData,
+        estado:   'recibido',
+        creadoEn: Timestamp.now(),
+      })
+      return ref.id
+    } catch (err) {
+      console.error('Error guardando pedido:', err)
+      return null
+    }
+  },
+
   add: (id) =>
     set((s) => ({ items: { ...s.items, [id]: (s.items[id] ?? 0) + 1 } })),
 
@@ -69,13 +88,11 @@ export const useCartStore = create((set, get) => ({
 
   clear: () => set({ items: {} }),
 
-  // ── Selectores ───────────────────────────────────────────
-  getQty: (id) => get().items[id] ?? 0,
-
-  totalUnidades: () => Object.values(get().items).reduce((a, b) => a + b, 0),
-
-  totalPrecio: () =>
-    get().productos.reduce((sum, p) => sum + (get().items[p.id] ?? 0) * p.precio, 0),
+  getQty:        (id) => get().items[id] ?? 0,
+  totalUnidades: ()   => Object.values(get().items).reduce((a, b) => a + b, 0),
+  totalPrecio:   ()   => get().productos.reduce(
+    (sum, p) => sum + (get().items[p.id] ?? 0) * p.precio, 0
+  ),
 
   calcularEnvio: () => {
     const { logistica } = get()
